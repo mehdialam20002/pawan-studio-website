@@ -387,6 +387,38 @@ footer.site a.brand{display:flex;align-items:center;padding:0}
   form.enquiry{padding:20px 16px}
   .login-card{margin:22px auto;padding:24px 18px}
 }
+
+/* ===== Mobile 390 full-scroll fix pass ===== */
+@media(max-width:640px){
+  /* Sticky header was translucent: scrolled text ghosted through it */
+  header.site{background:#fff6e9}
+  .wrap{padding:0 16px}
+  .mobile-nav{padding:8px 16px 14px}
+  /* Class cards were squeezed 2-up (124px text column) by the 1140px rule */
+  .grid4{grid-template-columns:1fr}
+  .class-body{padding:12px 20px 22px}
+  /* Heading, then paragraph, then the fees link (link jumped above the text) */
+  .classes-head p{order:2}
+  .classes-head a{order:3;padding-bottom:0}
+  /* OPEN 7 DAYS badge sat over the face; move it to the empty top-left */
+  .hero-open{right:auto;left:14px;top:14px;padding:9px 14px}
+  .hero-open b{font-size:13px}
+  .hero-open span{font-size:14px}
+  .hero-card .hc-ic{width:46px;height:46px}
+  /* Karaoke photo: singer was cut at the left edge, frame too tall */
+  .karaoke-photo img{height:300px;object-position:16% center}
+  .karaoke-card{left:14px;bottom:14px;padding:12px 16px}
+  /* Full-width thumb CTAs in the split sections */
+  .karaoke-band .btn,#performance .btn,#about .btn{width:100%}
+  /* Final CTA buttons wrapped to two lines and ballooned */
+  .final-cta{padding:28px 20px}
+  .final-cta .ctas .btn{flex:1;padding:13px 8px;white-space:nowrap;font-size:15px}
+  /* 16px inputs stop iPhone Safari auto-zooming on focus */
+  .field input,.field select,.field textarea{font-size:16px}
+  .gallery{gap:12px}
+  .faq summary{padding:16px 16px}
+  .faq .ans{padding:0 16px 16px}
+}
 </style>
 </head>
 <body>
@@ -653,6 +685,8 @@ body.admin-mode{padding-bottom:0}
   .form-grid{grid-template-columns:1fr}
   .admin-main{padding:20px 16px}
   .item-row{flex-wrap:wrap}.item-row .grow{flex:1 1 160px}.item-actions{width:100%}.item-row img{width:60px;height:46px}
+  .login-card{margin:24px auto;padding:24px 18px}
+  .admin-top .wrap{gap:8px 12px}
 }
 </style>
 
