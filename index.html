@@ -1096,9 +1096,18 @@ function renderPublic(){
   }).join("")||'<p>Classes will be updated soon. Please ask on WhatsApp.</p>';
 
   var modes=sorted(DATA.services).filter(function(x){return x.visible!==false&&x.category==="Learning Option";});
+  var modeFallback={
+    studio:"Learn in person at our Sector 24, Rohini studio. Individual and group classes are both available.",
+    online:"Live classes from home. Join from anywhere in Delhi or beyond, individually or in a group.",
+    home:"The teacher comes to your home. Convenient for children, available in and around Rohini."};
   $("modesGrid").innerHTML=modes.map(function(m,i){
     var ml=/online/i.test(m.title)?'<a class="page-link" href="#/online-music-classes">Online Music Classes, full details →</a>':/home/i.test(m.title)?'<a class="page-link" href="#/home-music-tuition-rohini">Home Tuition in Rohini, full details →</a>':'<a class="page-link" href="#classes">See All Classes →</a>';
-    return '<div class="mode"><div class="num">'+(i+1)+'</div><h3>'+esc(m.title)+'</h3><p>'+esc(m.description)+'</p>'+ml+'</div>';
+    var mdesc=String(m.description||"").trim();
+    /* Only the exact first-seed placeholder lines are replaced; any real
+       description saved from the admin panel is shown as written. */
+    if(["Sector 24 Rohini individual group","Live from home","Teacher at home Rohini"].indexOf(mdesc)>-1)
+      mdesc=/online/i.test(m.title)?modeFallback.online:/home/i.test(m.title)?modeFallback.home:modeFallback.studio;
+    return '<div class="mode"><div class="num">'+(i+1)+'</div><h3>'+esc(m.title)+'</h3><p>'+esc(mdesc)+'</p>'+ml+'</div>';
   }).join("");
 
   $("galleryGrid").innerHTML=sorted(DATA.gallery).filter(function(g){return g.visible!==false;}).map(function(g){
@@ -1141,10 +1150,22 @@ function loadFromSupabase(){
     dbState="ready";
     if(r[0].data){Object.keys(r[0].data).forEach(function(k){
       if(r[0].data[k]!==null&&r[0].data[k]!=="")DATA.settings[k]=r[0].data[k];});}
-    if(Array.isArray(r[1].data))DATA.classes=r[1].data;
-    if(Array.isArray(r[2].data))DATA.services=r[2].data;
-    if(Array.isArray(r[3].data))DATA.gallery=r[3].data;
-    if(Array.isArray(r[4].data))DATA.faqs=r[4].data;
+    if(Array.isArray(r[1].data)&&r[1].data.length)DATA.classes=r[1].data;
+    if(Array.isArray(r[2].data)&&r[2].data.length)DATA.services=r[2].data;
+    /* Gallery table is still empty in Supabase: keep the built-in photos
+       instead of blanking the gallery section. Once photos are added in
+       the admin panel, the database rows take over automatically. */
+    if(Array.isArray(r[3].data)&&r[3].data.length)DATA.gallery=r[3].data;
+    if(Array.isArray(r[4].data)&&r[4].data.length){
+      /* The first seed put placeholder FAQs in the database. Until real
+         FAQs are saved from the admin panel, show the proper defaults. */
+      var seedFaq={"Where is Pawan Studio?":"Sector 24 Rohini Delhi 110042",
+        "Which classes?":"Guitar keyboard ukulele vocal","Online classes?":"Yes online live",
+        "Fees?":"WhatsApp 7982240042","Open?":"Seven days call 9560662406"};
+      var placeholderFaq=r[4].data.length<=5&&r[4].data.every(function(f){
+        return seedFaq[String(f.question||"").trim()]===String(f.answer||"").trim();});
+      if(!placeholderFaq)DATA.faqs=r[4].data;
+    }
     renderPublic(); return true;
   }).catch(function(){dbState="error";return false;});
 }
@@ -1450,6 +1471,7 @@ function renderLogin(){
   '<div class="field"><label for="liEmail">Email</label><input id="liEmail" type="email" autocomplete="username" required></div>'+
   '<div class="field"><label for="liPass">Password</label><input id="liPass" type="password" autocomplete="current-password" required></div>'+
   '<button class="btn btn-maroon" type="submit" id="loginBtn" style="width:100%">Log In</button></form>'+
+  '<p id="loginMsg" style="margin-top:14px;font-weight:600"></p>'+
   '<p style="margin-top:16px"><a href="#" id="forgotLink">Forgot password?</a></p>'+
   '<div class="divider">or</div>'+
   '<button class="btn btn-outline" id="previewBtn2" type="button" style="width:100%">Preview Dashboard (nothing will be saved)</button></div>';
@@ -1458,7 +1480,11 @@ function renderLogin(){
     var btn=$("loginBtn");btn.disabled=true;btn.textContent="Logging in...";
     sb.auth.signInWithPassword({email:$("liEmail").value.trim(),password:$("liPass").value}).then(function(r){
       btn.disabled=false;btn.textContent="Log In";
-      if(r.error){toast("Login failed: "+r.error.message,true);return;}
+      if(r.error){
+        $("loginMsg").textContent=/invalid login credentials/i.test(r.error.message)
+          ?"Login failed. Either the password is wrong, or the admin user pawandewri@gmail.com has not been created in Supabase yet (Authentication, then Users, then Add user). Create that user once, then log in here."
+          :"Login failed: "+r.error.message;
+        toast("Login failed: "+r.error.message,true);return;}
       sbUser=r.data.user;loadFromSupabase().then(function(){setBadge();renderAdmin();});
       toast("Welcome! The admin dashboard is open.");
     });
@@ -1522,6 +1548,14 @@ function renderOverview(m){
   '<div class="stat"><b>'+DATA.services.length+'</b><span>Services</span></div>'+
   '<div class="stat"><b>'+DATA.gallery.length+'</b><span>Gallery Photos</span></div>'+
   '<div class="stat"><b>'+DATA.faqs.length+'</b><span>FAQs</span></div></div>'+
+  '<div style="margin:22px 0;border-top:1px solid var(--line);padding-top:20px">'+
+  '<h3 style="font-size:20px;margin-bottom:10px">Admin Health Check</h3>'+
+  '<ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:15px">'+
+  '<li>'+(sb&&dbState==="ready"?"✅ Database connected. Classes, services and settings are loading from Supabase.":"⚠️ Database is not loading right now. Check the internet connection and reload.")+'</li>'+
+  '<li>'+(sbUser?"✅ Logged in as "+esc(sbUser.email||"admin")+". Saving is live.":"⚠️ Not logged in with Supabase. In preview mode, changes are not saved.")+'</li>'+
+  '<li id="healthGallery">Checking gallery photos...</li>'+
+  '<li id="healthBucket">Checking photo upload storage...</li>'+
+  '</ul></div>'+
   '<p style="color:var(--muted);font-size:14.5px">Enquiries arrive on WhatsApp. Enquiries from the website form also appear in the Enquiries tab when Supabase is connected.</p>'+
   '<div style="margin-top:22px;border-top:1px solid var(--line);padding-top:20px">'+
   '<h3 style="font-size:20px;margin-bottom:6px">Test Save</h3>'+
@@ -1539,6 +1573,28 @@ function renderOverview(m){
         toast("Test save successful. Admin saving is live.");}
     });
   };
+  if(sb){
+    sb.from("gallery").select("id",{count:"exact",head:true}).then(function(r){
+      var el=$("healthGallery");if(!el)return;
+      el.textContent=r.error
+        ?"⚠️ Gallery table could not be read: "+r.error.message
+        :(r.count>0
+          ?"✅ Gallery has "+r.count+" photo(s) saved in the database."
+          :"⚠️ Gallery table is empty in the database, so the website is showing its built-in photos. Add photos in the Gallery tab to manage them from here.");
+    });
+    sb.storage.getBucket("site-images").then(function(r){
+      var el=$("healthBucket");if(!el)return;
+      el.textContent=!r.error&&r.data
+        ?"✅ Photo upload storage (site-images bucket) is ready."
+        :"⚠️ Photo upload storage is not set up yet (site-images bucket missing). Create a public bucket named site-images in Supabase Storage, or run the setup SQL from the Supabase Setup tab. Image URLs still work meanwhile.";
+    }).catch(function(){
+      var el=$("healthBucket");if(el)el.textContent="⚠️ Photo upload storage could not be checked right now.";
+    });
+  }else{
+    var hg=$("healthGallery"),hb=$("healthBucket");
+    if(hg)hg.textContent="⚠️ Gallery check needs a Supabase connection.";
+    if(hb)hb.textContent="⚠️ Photo upload check needs a Supabase connection.";
+  }
 }
 
 var FIELDS={
@@ -1586,12 +1642,23 @@ function wireUploads(form){
       if(!sb||!sbUser){toast("Photo upload needs a Supabase login. In preview, paste an image URL instead.",true);return;}
       var path=Date.now()+"-"+file.name.replace(/[^\w.\-]/g,"_");
       toast("Uploading photo...");
-      sb.storage.from("site-images").upload(path,file).then(function(r){
-        if(r.error){toast("Upload failed: "+r.error.message,true);return;}
-        var pub=sb.storage.from("site-images").getPublicUrl(path);
-        form.querySelector('[name="'+inp.getAttribute("data-upload")+'"]').value=pub.data.publicUrl;
-        toast("Photo uploaded. Now click Save.");
-      });
+      function doUpload(retried){
+        sb.storage.from("site-images").upload(path,file).then(function(r){
+          if(r.error&&!retried&&/bucket not found/i.test(r.error.message||"")&&sb.storage.createBucket){
+            sb.storage.createBucket("site-images",{public:true}).then(function(){doUpload(true);});
+            return;
+          }
+          if(r.error){
+            toast(/bucket not found/i.test(r.error.message||"")
+              ?"Photo storage is not set up yet. In Supabase, open Storage and create a public bucket named site-images, or run the setup SQL from the Supabase Setup tab. Until then, paste an image URL instead."
+              :"Upload failed: "+r.error.message,true);
+            return;}
+          var pub=sb.storage.from("site-images").getPublicUrl(path);
+          form.querySelector('[name="'+inp.getAttribute("data-upload")+'"]').value=pub.data.publicUrl;
+          toast("Photo uploaded. Now click Save.");
+        });
+      }
+      doUpload(false);
     };
   });
 }
