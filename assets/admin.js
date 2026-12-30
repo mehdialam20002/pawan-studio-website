@@ -162,8 +162,10 @@ $("confirmYes").onclick=function(){$("confirmBg").classList.remove("open");if(co
 
 /* ---------- Routing ---------- */
 var wasAdmin=false;
+var recoveryMode=false,recoveryError="";
+(function(){try{var h=new URLSearchParams(location.hash.replace(/^#/,""));var q=new URLSearchParams(location.search);if(h.get("type")==="recovery"||q.get("type")==="recovery")recoveryMode=true;if(h.get("error"))recoveryError=h.get("error_description")||h.get("error");}catch(e){}})();
 function route(){
-  var admin=location.hash==="#admin"||location.hash.indexOf("#admin/")===0;
+  var admin=recoveryMode||!!recoveryError||location.hash==="#admin"||location.hash.indexOf("#admin/")===0;
   document.body.classList.toggle("admin-mode",admin);
   if(admin){hideServicePage();setBadge();renderAdmin();if(!wasAdmin)window.scrollTo(0,0);wasAdmin=true;return;}
   wasAdmin=false;
@@ -189,6 +191,7 @@ var adminTab="overview";
 var editing=null; // {table, id|null}
 
 function renderAdmin(){
+  if(recoveryMode||recoveryError){renderRecovery();return;}
   if(!sb&&!previewMode)return SUPABASE_CONFIG.url?renderSetupSql():renderSetup();
   if(sb&&!previewMode&&dbState==="unknown"){
     $("adminBody").innerHTML='<div class="login-card"><h2>Connecting to Supabase...</h2><p style="color:var(--muted)">Checking the database, one moment.</p></div>';
@@ -285,6 +288,18 @@ function renderSetup(){
   $("previewBtn").onclick=function(){previewMode=true;setBadge();renderAdmin();toast("Preview mode is on. Changes will not be saved.");};
 }
 
+
+function renderRecovery(){
+  var body=$("adminBody"); if(!body)return;
+  if(recoveryError){
+    body.innerHTML='<div class="admin-card" style="max-width:460px;margin:0 auto"><h2>Reset link expired</h2><p class="sub">'+esc(recoveryError)+' Request a fresh password reset link below.</p><form id="recoveryResendForm"><div class="field"><label for="recoveryEmail">Admin email</label><input id="recoveryEmail" type="email" autocomplete="email" required></div><p id="recoveryMsg" class="form-msg" role="status"></p><button class="btn" id="recoveryResendBtn" type="submit" style="width:100%">Resend reset link</button></form><p style="text-align:center;margin-top:14px"><a href="#admin" id="recoveryLogin">Back to admin login</a></p></div>';
+    $("recoveryResendForm").onsubmit=async function(ev){ev.preventDefault();var email=$("recoveryEmail").value.trim();var msg=$("recoveryMsg");var btn=$("recoveryResendBtn");if(!sb){msg.textContent="Supabase is not connected yet.";return;}btn.disabled=true;btn.textContent="Sending...";var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});btn.disabled=false;btn.textContent="Resend reset link";msg.textContent=r.error?r.error.message:"Reset link sent. Check your email and open the link to set a new password.";};
+  }else{
+    body.innerHTML='<div class="admin-card" style="max-width:460px;margin:0 auto"><h2>Set a new password</h2><p class="sub">Choose a new password for '+(sbUser&&sbUser.email?esc(sbUser.email):"your admin account")+'.</p><form id="recoveryForm"><div class="field"><label for="newPass">New password</label><input id="newPass" type="password" autocomplete="new-password" minlength="8" required></div><div class="field"><label for="confirmPass">Confirm new password</label><input id="confirmPass" type="password" autocomplete="new-password" minlength="8" required></div><p id="recoveryMsg" class="form-msg" role="status"></p><button class="btn" id="recoveryBtn" type="submit" style="width:100%">Set new password</button></form><p style="text-align:center;margin-top:14px"><a href="#admin" id="recoveryLogin">Back to admin login</a></p></div>';
+    $("recoveryForm").onsubmit=async function(ev){ev.preventDefault();var p1=$("newPass").value,p2=$("confirmPass").value;var msg=$("recoveryMsg");var btn=$("recoveryBtn");if(p1.length<8){msg.textContent="Password must be at least 8 characters.";return;}if(p1!==p2){msg.textContent="Passwords do not match.";return;}if(!sb){msg.textContent="Supabase is not connected yet.";return;}btn.disabled=true;btn.textContent="Saving...";var r=await sb.auth.updateUser({password:p1});if(r.error){btn.disabled=false;btn.textContent="Set new password";msg.textContent=r.error.message+" If this link has expired, go back to admin login and request a fresh reset link.";return;}recoveryMode=false;recoveryError="";try{history.replaceState(null,"",location.pathname+"#admin");}catch(e){}toast("Password updated. You are signed in.");renderAdmin();};
+  }
+  var back=$("recoveryLogin"); if(back)back.onclick=function(ev){ev.preventDefault();recoveryMode=false;recoveryError="";try{history.replaceState(null,"",location.pathname+"#admin");}catch(e){}renderLogin();};
+}
 function renderLogin(){
   $("adminBody").innerHTML=
   '<div class="login-card"><h2>Admin Login</h2>'+
@@ -315,7 +330,7 @@ function renderLogin(){
     e.preventDefault();
     var email=$("liEmail").value.trim();
     if(!email){toast("Enter your email first, then click password reset.",true);return;}
-    sb.auth.resetPasswordForEmail(email).then(function(r){
+    sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}).then(function(r){
       toast(r.error?("Reset email could not be sent: "+r.error.message):"Password reset email sent.",!!r.error);
     });
   };
@@ -873,7 +888,7 @@ $("enquiryForm").onsubmit=function(e){
 
 /* ---------- Boot ---------- */
 renderPublic();
-if(initSupabase(SUPABASE_CONFIG.url,SUPABASE_CONFIG.anonKey)){
+if(initSupabase(SUPABASE_CONFIG.url,SUPABASE_CONFIG.anonKey)){if(sb&&sb.auth&&sb.auth.onAuthStateChange){sb.auth.onAuthStateChange(function(event,session){if(event==="PASSWORD_RECOVERY"){recoveryMode=true;recoveryError="";if(session)sbUser=session.user;route();}});}
   sb.auth.getSession().then(function(r){
     if(r.data&&r.data.session)sbUser=r.data.session.user;
     return loadFromSupabase();
