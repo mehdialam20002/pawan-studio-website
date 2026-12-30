@@ -132,7 +132,7 @@ var SETUP_SQL = [
 "('/assets/img-a92678463110.webp','Keyboard Classes','Classes',5),",
 "('/assets/img-a3877ea821af.webp','Live Performances','Performance',6),",
 "('/assets/img-e7697d7c1959.webp','Ukulele Classes','Classes',7),",
-"('/assets/img-47aa2d92360b.webp','Vocal Classes','Classes',8),('/assets/pawan-poster-hd.jpg','Pawan Studio Poster','Studio',9)",
+"('/assets/img-47aa2d92360b.webp','Vocal Classes','Classes',8),('/assets/pawan-photo2-hd.jpg','Pawan Dewri','Studio',9)",
 ") as v(image_url,caption,category,sort_order)",
 "where not exists (select 1 from public.gallery);",
 "",
