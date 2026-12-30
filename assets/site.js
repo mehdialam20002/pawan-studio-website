@@ -59,7 +59,7 @@ var DEFAULTS = {
     {id:"g6",image_url:"/assets/img-a3877ea821af.webp",caption:"Live Performances",category:"Performance",visible:true,sort_order:6},
     {id:"g7",image_url:"/assets/img-e7697d7c1959.webp",caption:"Ukulele Classes",category:"Classes",visible:true,sort_order:7},
     {id:"g8",image_url:"/assets/img-47aa2d92360b.webp",caption:"Vocal Classes",category:"Classes",visible:true,sort_order:8},
-    {id:"g9",image_url:"/assets/pawan-photo2-hd.jpg",caption:"Pawan Dewri",category:"Studio",visible:true,sort_order:9}
+    {id:"g9",image_url:"/assets/pawan-photo2-hd.jpg",caption:"Pawan Dewri",category:"Studio",visible:true,sort_order:9},{id:"g10",image_url:"/assets/studio-1.jpg",caption:"Pawan Studio",category:"Studio",visible:true,sort_order:10},{id:"g11",image_url:"/assets/studio-2.jpg",caption:"Pawan Studio",category:"Studio",visible:true,sort_order:11},{id:"g12",image_url:"/assets/studio-3.jpg",caption:"Pawan Studio",category:"Studio",visible:true,sort_order:12},{id:"g13",image_url:"/assets/studio-4.jpg",caption:"Pawan Studio",category:"Studio",visible:true,sort_order:13}
   ],
   faqs: [
     {id:"f1",question:"Where is Pawan Studio?",answer:"In Sector 24, Rohini, Delhi. Full address: A119, Neelkanth Apartments, Deep Vihar, Sector 24, Rohini, Delhi – 110042.",visible:true,sort_order:1},
@@ -206,7 +206,7 @@ function loadFromSupabase(){
     /* Gallery table is still empty in Supabase: keep the built-in photos
        instead of blanking the gallery section. Once photos are added in
        the admin panel, the database rows take over automatically. */
-    if(Array.isArray(r[3].data)&&r[3].data.length){DATA.gallery=r[3].data;if(!DATA.gallery.some(g=>String(g.image_url||'').includes('pawan-photo2-hd')))DATA.gallery.push({id:'g9',image_url:'/assets/pawan-photo2-hd.jpg',caption:'Pawan Dewri',category:'Studio',visible:true,sort_order:9});}
+    if(Array.isArray(r[3].data)&&r[3].data.length){DATA.gallery=r[3].data;if(!DATA.gallery.some(g=>String(g.image_url||'').includes('pawan-photo2-hd')))DATA.gallery.push({id:'g9',image_url:'/assets/pawan-photo2-hd.jpg',caption:'Pawan Dewri',category:'Studio',visible:true,sort_order:9},{id:"g10",image_url:"/assets/studio-1.jpg",caption:"Pawan Studio",category:"Studio",visible:true,sort_order:10},{id:"g11",image_url:"/assets/studio-2.jpg",caption:"Pawan Studio",category:"Studio",visible:true,sort_order:11},{id:"g12",image_url:"/assets/studio-3.jpg",caption:"Pawan Studio",category:"Studio",visible:true,sort_order:12},{id:"g13",image_url:"/assets/studio-4.jpg",caption:"Pawan Studio",category:"Studio",visible:true,sort_order:13});}
     if(Array.isArray(r[4].data)&&r[4].data.length){
       /* The first seed put placeholder FAQs in the database. Until real
          FAQs are saved from the admin panel, show the proper defaults. */
