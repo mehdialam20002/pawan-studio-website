@@ -58,7 +58,8 @@ var DEFAULTS = {
     {id:"g5",image_url:"/assets/img-a92678463110.webp",caption:"Keyboard Classes",category:"Classes",visible:true,sort_order:5},
     {id:"g6",image_url:"/assets/img-a3877ea821af.webp",caption:"Live Performances",category:"Performance",visible:true,sort_order:6},
     {id:"g7",image_url:"/assets/img-e7697d7c1959.webp",caption:"Ukulele Classes",category:"Classes",visible:true,sort_order:7},
-    {id:"g8",image_url:"/assets/img-47aa2d92360b.webp",caption:"Vocal Classes",category:"Classes",visible:true,sort_order:8}
+    {id:"g8",image_url:"/assets/img-47aa2d92360b.webp",caption:"Vocal Classes",category:"Classes",visible:true,sort_order:8},
+    {id:"g9",image_url:"/assets/pawan-poster-hd.jpg",caption:"Pawan Studio Poster",category:"Studio",visible:true,sort_order:9}
   ],
   faqs: [
     {id:"f1",question:"Where is Pawan Studio?",answer:"In Sector 24, Rohini, Delhi. Full address: A119, Neelkanth Apartments, Deep Vihar, Sector 24, Rohini, Delhi – 110042.",visible:true,sort_order:1},
