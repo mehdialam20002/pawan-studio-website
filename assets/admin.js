@@ -402,7 +402,7 @@ function renderOverview(m){
   '<li>'+(sb&&dbState==="ready"?"✅ Database connected. Classes, services and settings are loading from Supabase.":"⚠️ Database is not loading right now. Check the internet connection and reload.")+'</li>'+
   '<li>'+(sbUser?"✅ Logged in as "+esc(sbUser.email||"admin")+". Saving is live.":"⚠️ Not logged in with Supabase. In preview mode, changes are not saved.")+'</li>'+
   '<li id="healthGallery">Checking gallery photos...</li>'+
-  '<li id="healthBucket">Checking photo upload storage...</li>'+
+  '<li id="healthBucket">Checking photo upload storage...</li>'+'<li id="healthVisits">Checking website visits...</li>'+
   '</ul></div>'+
   '<p style="color:var(--muted);font-size:14.5px">Enquiries arrive on WhatsApp. Enquiries from the website form also appear in the Enquiries tab when Supabase is connected.</p>'+
   '<div style="margin-top:22px;border-top:1px solid var(--line);padding-top:20px">'+
@@ -422,7 +422,7 @@ function renderOverview(m){
     });
   };
   if(sb){
-    sb.from("gallery").select("id",{count:"exact",head:true}).then(function(r){
+    if(sb.rpc)sb.rpc("get_visit_count").then(function(r){var e=$("healthVisits");if(e)e.textContent=(!r.error&&r.data!=null)?("Website visits: "+Number(Array.isArray(r.data)?r.data[0]:r.data).toLocaleString("en-IN")):"Website visits: counter not set up yet";});sb.from("gallery").select("id",{count:"exact",head:true}).then(function(r){
       var el=$("healthGallery");if(!el)return;
       el.textContent=r.error
         ?"⚠️ Gallery table could not be read: "+r.error.message
