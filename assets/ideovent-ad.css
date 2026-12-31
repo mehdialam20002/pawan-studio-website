@@ -1,5 +1,5 @@
-.ideovent-ad{position:fixed;left:0;right:0;bottom:0;z-index:9998;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;background:#fff8ec;color:#6d1024;border-top:1px solid #ead9b8;padding:6px 10px;font-family:inherit;font-size:12px;line-height:1.2;font-weight:700}
-.ideovent-tab,.ideovent-card,.ideovent-card a{font-size:12px;line-height:1.2;font-weight:700;letter-spacing:0}
+.ideovent-ad{position:fixed;left:0;right:0;bottom:0;z-index:9998;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;background:#fff8ec;color:#6d1024;border-top:1px solid #ead9b8;padding:6px 10px;font-family:inherit;font-size:13px;line-height:1.2;font-weight:700}
+.ideovent-tab,.ideovent-card,.ideovent-card a{font-size:13px;line-height:1.2;font-weight:700;letter-spacing:0}
 .ideovent-tab{background:transparent;color:#6d1024;padding:0;border:0;writing-mode:horizontal-tb;transform:none}
 .ideovent-card{background:transparent;color:#6d1024;padding:0;border:0;box-shadow:none;opacity:1;visibility:visible;position:static;transform:none;display:flex;align-items:center}
 .ideovent-card h3,.ideovent-card p,.ideovent-card span{display:none}
