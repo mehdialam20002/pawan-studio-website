@@ -163,7 +163,7 @@ $("confirmYes").onclick=function(){$("confirmBg").classList.remove("open");if(co
 /* ---------- Routing ---------- */
 var wasAdmin=false;
 var recoveryMode=false,recoveryError="";
-(function(){try{var h=new URLSearchParams(location.hash.replace(/^#/,""));var q=new URLSearchParams(location.search);if(h.get("type")==="recovery"||q.get("type")==="recovery")recoveryMode=true;if(h.get("error"))recoveryError=h.get("error_description")||h.get("error");}catch(e){}})();
+(function(){try{var h=new URLSearchParams(location.hash.replace(/^#/,""));var q=new URLSearchParams(location.search);if(["recovery","invite"].includes(h.get("type"))||["recovery","invite"].includes(q.get("type")))recoveryMode=true;if(h.get("error"))recoveryError=h.get("error_description")||h.get("error");}catch(e){}})();
 function route(){
   var admin=recoveryMode||!!recoveryError||location.hash==="#admin"||location.hash.indexOf("#admin/")===0;
   document.body.classList.toggle("admin-mode",admin);
@@ -888,7 +888,7 @@ $("enquiryForm").onsubmit=function(e){
 
 /* ---------- Boot ---------- */
 renderPublic();
-if(initSupabase(SUPABASE_CONFIG.url,SUPABASE_CONFIG.anonKey)){if(sb&&sb.auth&&sb.auth.onAuthStateChange){sb.auth.onAuthStateChange(function(event,session){if(event==="PASSWORD_RECOVERY"){recoveryMode=true;recoveryError="";if(session)sbUser=session.user;route();}});}
+if(initSupabase(SUPABASE_CONFIG.url,SUPABASE_CONFIG.anonKey)){if(sb&&sb.auth&&sb.auth.onAuthStateChange){sb.auth.onAuthStateChange(function(event,session){if(event==="PASSWORD_RECOVERY"||(recoveryMode&&event==="SIGNED_IN")){recoveryMode=true;recoveryError="";if(session)sbUser=session.user;route();}});}
   sb.auth.getSession().then(function(r){
     if(r.data&&r.data.session)sbUser=r.data.session.user;
     return loadFromSupabase();

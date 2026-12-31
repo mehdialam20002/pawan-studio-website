@@ -101,7 +101,7 @@ function renderPublic(){
   $("aboutText").textContent=s.about_text;
   $("bizAddress").textContent=s.address;
   $("footAddress").textContent=s.address;
-  $("bizTimings").textContent=s.timings;
+  $("bizTimings").textContent=s.timings&&!/\d/.test(s.timings)?s.timings.replace(/[\s\u00b7-]+$/,'')+" \u00b7 10 AM\u201310 PM":s.timings;
   $("bizPhone").textContent=fmtPhone(s.phone);
   $("bizPhone").href="tel:+91"+String(s.phone).replace(/\D/g,"").slice(-10);
   $("bizWhatsapp").textContent=fmtPhone(s.whatsapp);
