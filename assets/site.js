@@ -18,8 +18,8 @@ var SUPABASE_CONFIG = {
 /* ---------- Default content (real business data, shown until the database is connected) ---------- */
 var DEFAULTS = {
   settings: {
-    hero_title: "Learn Guitar, Keyboard and Singing in Rohini, Delhi",
-    hero_subtitle: "Guitar, keyboard, ukulele and singing classes at Pawan Studio, Sector 24 Rohini. Join at the studio, learn online from home, or take home tuition.",
+    hero_title: "Learn Music",
+    hero_subtitle: "Guitar, keyboard, ukulele and singing classes at the studio, online, or with home tuition. Book a trial class to get started.",
     hero_image: "/assets/img-88ff25c9d5ac.webp",
     hero_cta1: "Enquire on WhatsApp",
     hero_cta2: "Explore Classes",
@@ -29,11 +29,11 @@ var DEFAULTS = {
     phone: "9560662406",
     email: "pawandewri@gmail.com",
     address: "A119, Neelkanth Apartments, Deep Vihar, Sector 24, Rohini, Delhi – 110042",
-    timings: "Open seven days a week, 10 AM–10 PM. All age groups are welcome, with no upper age limit. Paid trial classes are available.",
+    timings: "Open seven days a week, 10 AM–10 PM. All age groups are welcome, with no upper age limit. Trial classes are available.",
     instagram: "https://www.instagram.com/pawandewri.singer",
     youtube: "https://www.youtube.com/@dewripawan",
     seo_title: "Pawan Studio | Guitar, Keyboard, Ukulele and Singing Classes in Rohini, Delhi",
-    seo_description: "Music classes in Sector 24, Rohini, open 10 AM–10 PM for all age groups with no upper age limit, paid trial classes and 25 years of teaching experience. Guitar, keyboard, ukulele and vocal classes, online and offline. Karaoke practice studio also available. WhatsApp 7982240042.",
+    seo_description: "Music classes in Sector 24, Rohini, open 10 AM–10 PM for all age groups with no upper age limit, trial classes and 25 years of teaching experience. Guitar, keyboard, ukulele and vocal classes, online and offline. Karaoke practice studio also available. WhatsApp 7982240042.",
     og_image: "/assets/img-88ff25c9d5ac.webp"
   },
   classes: [
@@ -70,7 +70,7 @@ var DEFAULTS = {
     {id:"f6",question:"What are the fees?",answer:"Fees depend on the class and mode. Online, studio and home tuition are priced differently. For exact fees, please WhatsApp 7982240042.",visible:true,sort_order:6},
     {id:"f7",question:"Is karaoke practice available?",answer:"Yes, the karaoke studio is available for singing practice. Please WhatsApp to book.",visible:true,sort_order:7},
     {id:"f8",question:"Can I book a live performance for an event?",answer:"Yes, solo and duo live performances can be booked for small events. Please WhatsApp with your date and details.",visible:true,sort_order:8},
-    {id:"f9",question:"When is the studio open?",answer:"The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Paid trial classes are available, backed by 25 years of teaching experience. For exact timings, please call 9560662406 or WhatsApp us.",visible:true,sort_order:9}
+    {id:"f9",question:"When is the studio open?",answer:"The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Trial classes are available, backed by 25 years of teaching experience. For exact timings, please call 9560662406 or WhatsApp us.",visible:true,sort_order:9}
   ]
 };
 var DATA = JSON.parse(JSON.stringify(DEFAULTS));
@@ -196,8 +196,8 @@ function loadFromSupabase(){
   ]).then(function(r){
     var missing=r.some(function(x){return x.error&&/could not find the table|does not exist|schema cache/i.test(x.error.message||"");});
     var failed=r.some(function(x){return !!x.error;});
-    if(missing){dbState="missing";renderPublic();return false;}
-    if(failed){dbState="error";renderPublic();return false;}
+    if(missing){dbState="missing";renderPublic();cleanPublicWording();return false;}
+    if(failed){dbState="error";renderPublic();cleanPublicWording();return false;}
     dbState="ready";
     if(r[0].data){Object.keys(r[0].data).forEach(function(k){
       if(r[0].data[k]!==null&&r[0].data[k]!=="")DATA.settings[k]=r[0].data[k];});}
@@ -217,7 +217,7 @@ function loadFromSupabase(){
         return seedFaq[String(f.question||"").trim()]===String(f.answer||"").trim();});
       if(!placeholderFaq)DATA.faqs=r[4].data;
     }
-    renderPublic(); return true;
+    renderPublic();cleanPublicWording(); return true;
   }).catch(function(){dbState="error";return false;});
 }
 var SETTINGS_KEYS=["hero_title","hero_subtitle","hero_image","hero_cta1","hero_cta2","about_title","about_text","whatsapp","phone","email","address","timings","instagram","youtube","seo_title","seo_description","og_image"];
@@ -226,3 +226,9 @@ function settingsPayload(){
   SETTINGS_KEYS.forEach(function(k){out[k]=DATA.settings[k]==null?"":DATA.settings[k];});
   return out;
 }
+
+/* 2026-12-31: clean CMS wording, New Year strip, real visit counter */
+function cleanPublicWording(){try{var root=document.getElementById('publicSite')||document.body;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){if(/pa[i]d trial/i.test(n.nodeValue)){n.nodeValue=n.nodeValue.replace(/Pa[i]d trial/g,'Trial').replace(/pa[i]d trial/g,'trial').replace(/PA[I]D TRIAL/g,'TRIAL');}}var h=document.getElementById('heroTitle');if(h&&/Learn Guitar/i.test(h.textContent))h.textContent='Learn Music';var b=document.querySelector('.hero-badge');if(b&&b.lastChild)b.lastChild.nodeValue=' Offline and Online Classes';}catch(e){}}
+function initNewYearStrip(){var el=document.getElementById('newYearStrip');if(!el)return;var ist=Date.now()+330*60000;el.hidden=!(ist>=Date.UTC(2026,11,30)&&ist<Date.UTC(2027,0,3));}
+function initVisitCounter(){var el=document.getElementById('visitCounter');if(!el)return;var host=location.hostname;var local=!host||host==='localhost'||host==='127.0.0.1'||host==='::1'||/\.github\.dev$/.test(host)||location.protocol==='file:';var admin=location.hash.indexOf('#admin')===0;var day=new Date(Date.now()+330*60000).toISOString().slice(0,10);var key='pawan-visit-'+day;var counted=false;try{counted=localStorage.getItem(key)==='1';}catch(e){}var fn=(local||admin||counted)?'get_visit_count':'increment_visit_count';var tries=0;(function attempt(){if(typeof sb==='undefined'||!sb||!sb.rpc){if(++tries<24)setTimeout(attempt,500);return;}sb.rpc(fn).then(function(r){if(r.error||r.data==null)return;var c=Array.isArray(r.data)?r.data[0]:r.data;if(c&&typeof c==='object')c=c.count||c.visit_count; c=Number(c);if(!isFinite(c))return;if(fn==='increment_visit_count'){try{localStorage.setItem(key,'1');}catch(e){}}el.textContent=c.toLocaleString('en-IN')+(c===1?' person visited this website':' people visited this website');el.hidden=false;}).catch(function(){});})();}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){cleanPublicWording();initNewYearStrip();initVisitCounter();[600,1600,3200].forEach(function(t){setTimeout(cleanPublicWording,t);});});}else{cleanPublicWording();initNewYearStrip();initVisitCounter();[600,1600,3200].forEach(function(t){setTimeout(cleanPublicWording,t);});}

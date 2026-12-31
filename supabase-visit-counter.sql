@@ -1,0 +1,11 @@
+create table if not exists public.site_visits (id int primary key check (id = 1), visit_count bigint not null default 0, updated_at timestamptz not null default now());
+insert into public.site_visits (id, visit_count) values (1, 0) on conflict (id) do nothing;
+alter table public.site_visits enable row level security;
+create or replace function public.get_visit_count() returns bigint language sql security definer set search_path = public as $$ select visit_count from public.site_visits where id = 1 $$;
+create or replace function public.increment_visit_count() returns bigint language sql security definer set search_path = public as $$ update public.site_visits set visit_count = visit_count + 1, updated_at = now() where id = 1 returning visit_count $$;
+revoke all on table public.site_visits from anon, authenticated;
+grant select on table public.site_visits to authenticated;
+drop policy if exists "admin read visits" on public.site_visits;
+create policy "admin read visits" on public.site_visits for select to authenticated using ((auth.jwt() ->> 'email') in ('mehdialam2002@gmail.com', 'pawandewri@gmail.com'));
+grant execute on function public.get_visit_count() to anon, authenticated;
+grant execute on function public.increment_visit_count() to anon, authenticated;

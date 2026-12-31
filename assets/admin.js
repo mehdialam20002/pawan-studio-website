@@ -91,16 +91,16 @@ var SETUP_SQL = [
 "",
 "-- Starting content (real business data). Each block only runs while its table is empty.",
 "insert into public.site_settings (id,hero_title,hero_subtitle,hero_image,hero_cta1,hero_cta2,about_title,about_text,whatsapp,phone,email,address,timings,instagram,youtube,seo_title,seo_description,og_image)",
-"values (1,'Learn Guitar, Keyboard and Singing in Rohini, Delhi',",
+"values (1,'Learn Music',",
 "'Guitar, keyboard, ukulele and singing classes at Pawan Studio, Sector 24 Rohini. Join at the studio, learn online from home, or take home tuition.',",
 "'/assets/img-88ff25c9d5ac.webp','Enquire on WhatsApp','Explore Classes','About Pawan Studio',",
 "'Pawan Studio is in Sector 24, Rohini, Delhi. Guitar, keyboard, ukulele and singing are taught here. Pawan is a guitarist and vocalist who also performs live. Every student gets personal attention, with individual classes available alongside group classes.',",
 "'917982240042','9560662406','pawandewri@gmail.com',",
 "'A119, Neelkanth Apartments, Deep Vihar, Sector 24, Rohini, Delhi - 110042',",
-"'Open seven days a week, 10 AM–10 PM. All age groups are welcome, with no upper age limit. Paid trial classes are available.',",
+"'Open seven days a week, 10 AM–10 PM. All age groups are welcome, with no upper age limit. Trial classes are available.',",
 "'https://www.instagram.com/pawandewri.singer','https://www.youtube.com/@dewripawan',",
 "'Pawan Studio | Guitar, Keyboard, Ukulele and Singing Classes in Rohini, Delhi',",
-"'Music classes in Sector 24, Rohini, open 10 AM–10 PM for all age groups with no upper age limit, paid trial classes and 25 years of teaching experience. Guitar, keyboard, ukulele and vocal classes, online and offline. Karaoke practice studio also available. WhatsApp 7982240042.',",
+"'Music classes in Sector 24, Rohini, open 10 AM–10 PM for all age groups with no upper age limit, trial classes and 25 years of teaching experience. Guitar, keyboard, ukulele and vocal classes, online and offline. Karaoke practice studio also available. WhatsApp 7982240042.',",
 "'/assets/img-88ff25c9d5ac.webp') on conflict (id) do nothing;",
 "",
 "insert into public.classes (title,description,image_url,sort_order)",
@@ -146,9 +146,20 @@ var SETUP_SQL = [
 "('What are the fees?','Fees depend on the class and mode. Online, studio and home tuition are priced differently. For exact fees, please WhatsApp 7982240042.',6),",
 "('Is karaoke practice available?','Yes, the karaoke studio is available for singing practice. Please WhatsApp to book.',7),",
 "('Can I book a live performance for an event?','Yes, solo and duo live performances can be booked for small events. Please WhatsApp with your date and details.',8),",
-"('When is the studio open?','The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Paid trial classes are available, backed by 25 years of teaching experience. For exact timings, please call 9560662406 or WhatsApp us.',9)",
+"('When is the studio open?','The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Trial classes are available, backed by 25 years of teaching experience. For exact timings, please call 9560662406 or WhatsApp us.',9)",
 ") as v(question,answer,sort_order)",
-"where not exists (select 1 from public.faqs);"
+"where not exists (select 1 from public.faqs);",
+  "create table if not exists public.site_visits (id int primary key check (id = 1), visit_count bigint not null default 0, updated_at timestamptz not null default now());",
+  "insert into public.site_visits (id, visit_count) values (1, 0) on conflict (id) do nothing;",
+  "alter table public.site_visits enable row level security;",
+  "create or replace function public.get_visit_count() returns bigint language sql security definer set search_path = public as $$ select visit_count from public.site_visits where id = 1 $$;",
+  "create or replace function public.increment_visit_count() returns bigint language sql security definer set search_path = public as $$ update public.site_visits set visit_count = visit_count + 1, updated_at = now() where id = 1 returning visit_count $$;",
+  "revoke all on table public.site_visits from anon, authenticated;",
+  "grant select on table public.site_visits to authenticated;",
+  "drop policy if exists \"admin read visits\" on public.site_visits;",
+  "create policy \"admin read visits\" on public.site_visits for select to authenticated using ((auth.jwt() ->> 'email') in ('mehdialam2002@gmail.com', 'pawandewri@gmail.com'));",
+  "grant execute on function public.get_visit_count() to anon, authenticated;",
+  "grant execute on function public.increment_visit_count() to anon, authenticated;",
 ].join("\n");
 
 /* ---------- Confirm modal ---------- */
@@ -381,7 +392,7 @@ function renderOverview(m){
     : '<p class="note-line" style="margin:0 0 20px;background:#e4f4ea">Supabase is live. Anything you save here appears on the website right away.</p>';
   m.innerHTML="<h2>Dashboard Overview</h2><p class='sub'>Manage all website content from here, no code needed.</p>"+mode+
   '<div class="stat-grid">'+
-  '<div class="stat"><b>'+DATA.classes.length+'</b><span>Music Classes</span></div>'+
+  '<div class="stat"><b>'+DATA.classes.length+'</b><span>Karaoke Studio and Music Classes</span></div>'+
   '<div class="stat"><b>'+DATA.services.length+'</b><span>Services</span></div>'+
   '<div class="stat"><b>'+DATA.gallery.length+'</b><span>Gallery Photos</span></div>'+
   '<div class="stat"><b>'+DATA.faqs.length+'</b><span>FAQs</span></div></div>'+
@@ -615,7 +626,7 @@ var PAGES={
  h1:"Guitar Classes in Rohini, Delhi",
  img:"/assets/img-ac70e04f205f.webp",alt:"Guitar classes in Rohini, Delhi at Pawan Studio Sector 24",
  wa:"Hi Pawan Studio, I would like to join guitar classes. Please share fees and timings.",
- intro:"Looking for guitar classes in Rohini? At Pawan Studio in Sector 24, you learn acoustic guitar step by step, from holding the guitar correctly to playing complete songs with confidence. Classes are for children, students and adults, and complete beginners are welcome. If you already play a little, your class continues from your level, so no time is wasted repeating what you know. You can learn at the studio in a group, take individual one-to-one classes for faster progress, join live online from home, or take home tuition in Rohini. The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Paid trial classes are available, backed by 25 years of teaching experience. Fees depend on the class type and mode, so please WhatsApp us and we will share exact fees and available timings.",
+ intro:"Looking for guitar classes in Rohini? At Pawan Studio in Sector 24, you learn acoustic guitar step by step, from holding the guitar correctly to playing complete songs with confidence. Classes are for children, students and adults, and complete beginners are welcome. If you already play a little, your class continues from your level, so no time is wasted repeating what you know. You can learn at the studio in a group, take individual one-to-one classes for faster progress, join live online from home, or take home tuition in Rohini. The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Trial classes are available, backed by 25 years of teaching experience. Fees depend on the class type and mode, so please WhatsApp us and we will share exact fees and available timings.",
  learn:["Correct posture, hand position and finger exercises","Open chords, chord changes and smooth transitions","Strumming patterns for Hindi and English songs","Rhythm, timing and playing along with a song","Barre chords and fingerstyle basics as you progress","Playing your favourite songs from start to finish"],
  options:["Group guitar classes at the Sector 24 studio","Individual one-to-one classes for personal attention","Live online guitar classes from home","Home tuition in and around Rohini"],
  faqs:[
@@ -623,7 +634,7 @@ var PAGES={
   ["Do I need my own guitar to start?","It helps to have your own guitar for practice at home. If you are buying your first guitar, ask us on WhatsApp and we will guide you on what to look for."],
   ["Are guitar classes available for kids in Rohini?","Yes, children can join guitar classes at the studio, online, or through home tuition in Rohini. Please WhatsApp us with the age of your child."],
   ["What are the guitar class fees?","Fees depend on group, individual, online or home tuition. Please WhatsApp 7982240042 for exact fees and timings."],
-  ["When are guitar classes held?","The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Paid trial classes are available, backed by 25 years of teaching experience. Please call or WhatsApp to confirm a batch time that suits you."]],
+  ["When are guitar classes held?","The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Trial classes are available, backed by 25 years of teaching experience. Please call or WhatsApp to confirm a batch time that suits you."]],
  related:["online-music-classes","home-music-tuition-rohini","singing-classes-rohini"]},
 "keyboard-classes-rohini":{
  name:"Keyboard Classes in Rohini",serviceType:"Keyboard Classes",
@@ -632,7 +643,7 @@ var PAGES={
  h1:"Keyboard Classes in Rohini, Delhi",
  img:"/assets/img-a92678463110.webp",alt:"Keyboard classes in Rohini, Delhi at Pawan Studio",
  wa:"Hi Pawan Studio, I would like to join keyboard classes. Please share fees and timings.",
- intro:"Keyboard is one of the best instruments to understand music, and our keyboard classes in Rohini make it simple and enjoyable from the first lesson. At Pawan Studio, Sector 24, you learn notes, finger position and rhythm in a clear order, then move to chords and full songs with both hands. Classes suit children starting music for the first time, students who want a strong base, and adults who always wanted to play. Choose group classes at the studio, individual one-to-one classes, live online classes from home, or home tuition in Rohini. The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Paid trial classes are available, backed by 25 years of teaching experience. For exact fees and batch timings, please message us on WhatsApp.",
+ intro:"Keyboard is one of the best instruments to understand music, and our keyboard classes in Rohini make it simple and enjoyable from the first lesson. At Pawan Studio, Sector 24, you learn notes, finger position and rhythm in a clear order, then move to chords and full songs with both hands. Classes suit children starting music for the first time, students who want a strong base, and adults who always wanted to play. Choose group classes at the studio, individual one-to-one classes, live online classes from home, or home tuition in Rohini. The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Trial classes are available, backed by 25 years of teaching experience. For exact fees and batch timings, please message us on WhatsApp.",
  learn:["Notes, keys and correct finger numbering","Scales and finger exercises for both hands","Chords, chord progressions and accompaniment","Rhythm patterns and playing with a beat","Reading simple notation and song structures","Playing Hindi and English songs on the keyboard"],
  options:["Group keyboard classes at the Sector 24 studio","Individual one-to-one classes at your pace","Live online keyboard classes from home","Home tuition in and around Rohini"],
  faqs:[
@@ -649,7 +660,7 @@ var PAGES={
  h1:"Ukulele Classes in Rohini, Delhi",
  img:"/assets/img-e7697d7c1959.webp",alt:"Ukulele classes in Rohini, Delhi at Pawan Studio",
  wa:"Hi Pawan Studio, I would like to join ukulele classes. Please share fees and timings.",
- intro:"The ukulele is small, friendly and quick to learn, which makes it a favourite first instrument for children and adults. In our ukulele classes in Rohini, you learn your first chords in the early lessons and start strumming real songs very soon. Classes at Pawan Studio, Sector 24, are relaxed and step by step, so you never feel rushed. You can join a group class at the studio, take individual classes, learn live online from anywhere, or take home tuition in Rohini. Ukulele is also a great way to build rhythm and confidence before moving to guitar. The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Paid trial classes are available, backed by 25 years of teaching experience. WhatsApp us for fees and timings.",
+ intro:"The ukulele is small, friendly and quick to learn, which makes it a favourite first instrument for children and adults. In our ukulele classes in Rohini, you learn your first chords in the early lessons and start strumming real songs very soon. Classes at Pawan Studio, Sector 24, are relaxed and step by step, so you never feel rushed. You can join a group class at the studio, take individual classes, learn live online from anywhere, or take home tuition in Rohini. Ukulele is also a great way to build rhythm and confidence before moving to guitar. The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Trial classes are available, backed by 25 years of teaching experience. WhatsApp us for fees and timings.",
  learn:["Holding, tuning and caring for your ukulele","First chords and easy chord changes","Strumming patterns for popular songs","Rhythm and singing while you play","Fingerpicking basics as you improve","A growing list of songs you can play fully"],
  options:["Group ukulele classes at the Sector 24 studio","Individual one-to-one classes","Live online ukulele classes from home","Home tuition in and around Rohini"],
  faqs:[
@@ -666,7 +677,7 @@ var PAGES={
  h1:"Singing and Vocal Classes in Rohini, Delhi",
  img:"/assets/img-47aa2d92360b.webp",alt:"Singing and vocal classes in Rohini, Delhi at Pawan Studio",
  wa:"Hi Pawan Studio, I would like to join singing classes. Please share fees and timings.",
- intro:"Good singing is a skill anyone can build with the right practice. In our singing and vocal classes in Rohini, you work on breath control, pitch and voice clarity, then apply everything to the songs you love. Pawan Studio in Sector 24 welcomes complete beginners who sing only at home, students preparing to perform, and anyone who wants to sing with more confidence. You can learn in a group, take individual one-to-one vocal classes, join live online, or take home tuition in Rohini. Students can also practise in our karaoke studio to get comfortable with a mic. The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Paid trial classes are available, backed by 25 years of teaching experience. WhatsApp us for fees and timings.",
+ intro:"Good singing is a skill anyone can build with the right practice. In our singing and vocal classes in Rohini, you work on breath control, pitch and voice clarity, then apply everything to the songs you love. Pawan Studio in Sector 24 welcomes complete beginners who sing only at home, students preparing to perform, and anyone who wants to sing with more confidence. You can learn in a group, take individual one-to-one vocal classes, join live online, or take home tuition in Rohini. Students can also practise in our karaoke studio to get comfortable with a mic. The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Trial classes are available, backed by 25 years of teaching experience. WhatsApp us for fees and timings.",
  learn:["Breathing technique and voice warm ups","Pitch accuracy and singing in tune","Scale practice and vocal range building","Clear pronunciation and expression","Singing with track, karaoke and live guitar","Confidence to sing in front of others"],
  options:["Group singing classes at the Sector 24 studio","Individual vocal classes for focused training","Live online singing classes from home","Home tuition in and around Rohini"],
  faqs:[
@@ -683,7 +694,7 @@ var PAGES={
  h1:"Karaoke Practice Studio in Rohini, Delhi",
  img:"/assets/img-c1d4140ad9cd.webp",alt:"Karaoke practice studio in Rohini, Delhi at Pawan Studio",
  wa:"Hi Pawan Studio, I would like to book the karaoke practice studio. Please share details.",
- intro:"Want to practise singing properly, with a mic and your favourite tracks, without worrying about disturbing anyone at home? The karaoke practice studio at Pawan Studio, Sector 24 Rohini, is made for exactly that. Book a time, play your track, and sing freely on the mic. It is perfect for singing students who want extra practice, anyone preparing for a performance or a family function, and friends who simply love singing together. Practising on a mic builds real confidence, because you hear your voice the way an audience hears it. The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Paid trial classes are available, backed by 25 years of teaching experience. To book your karaoke practice time, message us on WhatsApp and we will confirm your slot and share the details.",
+ intro:"Want to practise singing properly, with a mic and your favourite tracks, without worrying about disturbing anyone at home? The karaoke practice studio at Pawan Studio, Sector 24 Rohini, is made for exactly that. Book a time, play your track, and sing freely on the mic. It is perfect for singing students who want extra practice, anyone preparing for a performance or a family function, and friends who simply love singing together. Practising on a mic builds real confidence, because you hear your voice the way an audience hears it. The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Trial classes are available, backed by 25 years of teaching experience. To book your karaoke practice time, message us on WhatsApp and we will confirm your slot and share the details.",
  learn:["Singing on a mic with proper track setup","Solo practice at your own pace","Practice with a friend or duet partner","Rehearsal before a stage performance","Trying new songs before you perform them","Building stage confidence in a relaxed space"],
  options:["Book a practice slot on WhatsApp","Solo or with a friend","Open seven days a week","Combine with singing classes if you wish"],
  faqs:[
@@ -799,7 +810,7 @@ function showServicePage(slug){
   '<section class="block"><div class="wrap"><div class="page-cols">'+
   '<div class="page-box"><h2>What You Will Learn</h2><ul class="ticklist">'+p.learn.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+'</ul></div>'+
   '<div class="page-box"><h2>Ways to Learn</h2><ul class="ticklist">'+p.options.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+'</ul>'+
-  '<p style="margin-top:16px">Fees depend on the class and mode. For exact fees and timings, please ask on WhatsApp. The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Paid trial classes are available, backed by 25 years of teaching experience.</p>'+
+  '<p style="margin-top:16px">Fees depend on the class and mode. For exact fees and timings, please ask on WhatsApp. The studio is open seven days a week, 10 AM–10 PM, for all age groups with no upper age limit. Trial classes are available, backed by 25 years of teaching experience.</p>'+
   '<a class="btn btn-maroon" target="_blank" rel="noopener" href="'+waLink(p.wa)+'">Ask Fees on WhatsApp</a></div>'+
   '</div></div></section>'+
   '<section class="block alt" style="border:0"><div class="wrap"><div class="sec-head"><p class="eyebrow2">Watch Us</p><h2>See Us on Instagram</h2>'+
