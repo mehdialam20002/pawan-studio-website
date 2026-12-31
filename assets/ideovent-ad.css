@@ -1,0 +1,9 @@
+.ideovent-ad{font-family:inherit;z-index:9998}
+.ideovent-tab{background:#fff8ec;color:#6d1024;font-size:6px;font-weight:800;letter-spacing:.4px}
+.ideovent-card{background:#fff8ec;color:#6d1024}
+.ideovent-card h3{color:#560d1c;margin:0 0 6px;font-size:18px}
+.ideovent-card p{color:#6d1024;font-weight:800;margin:0 0 6px}
+.ideovent-card span{display:block;color:#4a3428;line-height:1.5;margin-bottom:12px}
+.ideovent-card a{display:inline-block;background:#6d1024;color:#fff!important;text-decoration:none;font-weight:800;border-radius:999px;padding:10px 18px}
+@media(min-width:768px){.ideovent-ad{position:fixed;right:0;top:50%;transform:translateY(-50%)}.ideovent-tab{writing-mode:vertical-rl;padding:16px 7px;border:1px solid #ead9b8;border-right:none;border-radius:12px 0 0 12px;cursor:pointer;box-shadow:0 8px 24px rgba(86,13,28,.14)}.ideovent-card{position:absolute;right:calc(100% + 10px);top:50%;transform:translate(12px,-50%);width:250px;padding:20px;border:1px solid #ead9b8;border-radius:18px;box-shadow:0 18px 44px rgba(86,13,28,.18);opacity:0;visibility:hidden;transition:.25s}.ideovent-ad:hover .ideovent-card,.ideovent-ad:focus-within .ideovent-card{opacity:1;visibility:visible;transform:translate(0,-50%)}}
+@media(max-width:767px){.ideovent-ad{position:fixed;left:0;right:0;bottom:0;background:#fff8ec;color:#6d1024;display:flex;align-items:center;justify-content:center;gap:14px;padding:7px 10px;border-top:1px solid #ead9b8}body:has(.sticky-bar) .ideovent-ad{bottom:76px}.ideovent-tab{font-size:6px}.ideovent-card{background:transparent}.ideovent-card h3,.ideovent-card p,.ideovent-card span{display:none}.ideovent-card a{background:transparent;color:#6d1024!important;padding:0;font-size:6px}}

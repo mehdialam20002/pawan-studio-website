@@ -352,7 +352,7 @@ function renderLogin(){
 var TABS=[
   ["overview","Overview"],["hero","Hero & About"],["classes","Music Classes"],
   ["services","Services"],["gallery","Gallery"],["faqs","FAQ"],
-  ["seo","SEO Settings"],["contact","Contact & CTA"],["enquiries","Enquiries"],["setup","Supabase Setup"]
+  ["seo","SEO Settings"],["contact","Contact & CTA"],["enquiries","Enquiries"],["flash","Flash Message"],["setup","Supabase Setup"]
 ];
 function renderDashboard(){
   var side=TABS.map(function(t){
@@ -364,7 +364,7 @@ function renderDashboard(){
   });
   var m=$("adminMain");
   if(editing)return renderEditForm(m);
-  if(adminTab==="overview")return renderOverview(m);
+  if(adminTab==="flash")return renderSettingsForm(m,"Flash Message","Homepage par dikhne wala bada message.",[["flash_enabled","Flash dikhao (on/off)","check"],["flash_text","Badi line","text"],["flash_subtext","Chhoti line","text"],["flash_font_size","Font size (20 se 110)","number"],["flash_seconds","Kitne second dikhe (1 se 15)","number"]]);if(adminTab==="overview")return renderOverview(m);
   if(adminTab==="hero")return renderSettingsForm(m,"Hero & About","Edit the top of the homepage and the About section here.",[
     ["hero_title","Hero heading","text"],["hero_subtitle","Hero description","textarea"],
     ["hero_image","Hero photo (URL or upload)","image"],["hero_cta1","First button text","text"],
